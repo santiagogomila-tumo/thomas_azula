@@ -1,0 +1,1179 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dcfce7">
+<title>Mascota Virtual + Pizza Tycoon</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;color:#1e293b;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:1rem}
+.oculta{display:none!important}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:.5rem 1rem;border-radius:999px;font-size:.82rem;font-weight:700;z-index:1000;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#toast.mostrar{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.65);display:flex;justify-content:center;align-items:center;padding:1rem;z-index:1100}
+.modal-box{background:#fff;border:3px solid #ef4444;border-radius:18px;padding:1.2rem;max-width:310px;width:100%;text-align:center}
+.modal-box h3{color:#b91c1c;margin-bottom:.4rem}
+.modal-box p{font-size:.82rem;color:#475569;margin-bottom:.9rem}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+@keyframes neon{0%,100%{border-color:#00f5ff;box-shadow:0 0 15px rgba(0,245,255,.55)}25%{border-color:#ff00e6;box-shadow:0 0 15px rgba(255,0,230,.55)}50%{border-color:#39ff14;box-shadow:0 0 15px rgba(57,255,20,.55)}75%{border-color:#ffbe0b;box-shadow:0 0 15px rgba(255,190,11,.55)}}
+@keyframes flip{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-16px) rotate(180deg) scale(1.12)}100%{transform:translateY(0) rotate(360deg)}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes hit{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes popUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(1.15)}}
+@keyframes pulseVip{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.app{background:#dcfce7;width:100%;max-width:415px;padding:1.2rem;border-radius:24px;border:4px solid #00f5ff;animation:neon 10s infinite linear;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;gap:.3rem}
+h1{font-size:1.12rem;color:#0f172a}
+.top-r{display:flex;align-items:center;gap:.28rem}
+.ico-btn{background:#fff;border:2px solid #86efac;border-radius:50%;width:29px;height:29px;cursor:pointer;font-size:.8rem}
+.ico-btn.rst{border-color:#fca5a5}
+.coins{background:linear-gradient(135deg,#fef08a,#fde047);border:2px solid #eab308;color:#854d0e;font-weight:800;font-size:.88rem;padding:.25rem .55rem;border-radius:999px}
+.stage{background:#f0fdf4;border:2px dashed #86efac;border-radius:18px;height:165px;display:flex;justify-content:center;align-items:center;gap:1rem;margin-bottom:1.05rem;position:relative;overflow:hidden;padding:0 .7rem}
+#tag-pet{position:absolute;bottom:6px;left:9px;background:rgba(255,255,255,.92);border:1.5px solid #86efac;color:#166534;font-size:.67rem;font-weight:800;padding:.12rem .48rem;border-radius:999px}
+#pet-box{position:relative;display:inline-flex;justify-content:center;align-items:center;transition:transform .2s;user-select:none}
+#pet-emoji{font-size:4.7rem;line-height:1;transition:filter .3s}
+#pet-acc{position:absolute;pointer-events:none;line-height:1;z-index:2}
+#pet-acc.sombrero{top:-22px;left:52%;transform:translateX(-50%);font-size:2.2rem}
+#pet-acc.lentes{top:23px;left:36%;transform:translateX(-50%);font-size:1.95rem}
+.flip{animation:flip .75s ease-in-out}
+#comp-box{display:none;flex-direction:column;align-items:center;background:rgba(255,255,255,.92);border:1.5px solid #86efac;border-radius:13px;padding:.35rem .55rem}
+#comp-box.ver{display:flex}
+#comp-emo{font-size:2.3rem;line-height:1.1}
+#comp-emo.inc{animation:shake .7s infinite}
+#comp-txt{font-size:.68rem;font-weight:800;color:#166534;margin-top:.1rem}
+#aviso-egg{position:absolute;top:7px;left:50%;transform:translateX(-50%);background:#fef08a;border:1.5px solid #eab308;color:#854d0e;font-size:.68rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;white-space:nowrap;display:none;z-index:5}
+.stats{display:flex;flex-direction:column;gap:.62rem;margin-bottom:1.05rem;text-align:left}
+.stats label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;margin-bottom:.25rem;color:#334155}
+.bar-bg{width:100%;height:12px;background:rgba(255,255,255,.85);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;width:100%;border-radius:999px;transition:width .3s}
+#b-comida{background:#f97316}#b-alegria{background:#eab308}#b-energia{background:#3b82f6}
+.grid-btn{display:grid;grid-template-columns:repeat(2,1fr);gap:.52rem}
+.btn{padding:.66rem .45rem;border:none;border-radius:12px;font-size:.88rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#ef4444,#f59e0b);cursor:pointer}
+.btn.ty-main{background:linear-gradient(135deg,#ea580c,#eab308)!important}
+.btn.inv-main{background:linear-gradient(135deg,#16a34a,#0d9488)!important}
+.btn.mega{background:linear-gradient(135deg,#9333ea,#f59e0b);box-shadow:0 0 12px rgba(147,51,234,.45)}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sec{padding:.4rem .65rem;border:2px solid #86efac;border-radius:10px;background:#f0fdf4;color:#166534;font-weight:700;font-size:.78rem;cursor:pointer}
+.sub-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}
+.pill{font-size:.75rem;font-weight:700;color:#166534;background:rgba(255,255,255,.85);padding:.35rem .55rem;border-radius:10px}
+.pill.mega-pill{background:linear-gradient(135deg,#f3e8ff,#fef08a);color:#6b21a8;border:1.5px solid #a855f7}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.38rem;margin-bottom:.75rem}
+.tab{padding:.45rem .3rem;border:2px solid #86efac;border-radius:11px;background:#f0fdf4;color:#166534;font-weight:700;font-size:.78rem;cursor:pointer}
+.tab.act{background:linear-gradient(135deg,#ef4444,#f59e0b);color:#fff;border-color:transparent}
+.tab.lock{opacity:.65;background:#e2e8f0;border-color:#cbd5e1;color:#475569}
+.box{background:#f0fdf4;border:2px dashed #86efac;border-radius:18px;padding:.85rem}
+.scroll-box{max-height:425px;overflow-y:auto;text-align:left}
+.box h2{font-size:1.05rem;color:#0f172a;margin-bottom:.2rem;text-align:center}
+.sub{font-size:.77rem;color:#475569;margin-bottom:.6rem;text-align:center}
+#c-plat{background:linear-gradient(180deg,#bae6fd,#e0f2fe);border:2px solid #86efac;border-radius:13px;display:block;margin:0 auto .55rem;width:100%;max-width:310px;height:195px}
+.pad{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:.4rem}
+.pad button{padding:.55rem;border:none;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;user-select:none}
+#z-reac{height:145px;border-radius:15px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700;font-size:1.05rem;color:#fff;cursor:pointer;user-select:none;padding:1rem;margin-bottom:.6rem}
+.r-rep{background:#3b82f6}.r-esp{background:#ef4444}.r-lis{background:#22c55e}
+.reloj{background:#0f172a;color:#38bdf8;font-family:monospace;font-size:1.95rem;font-weight:700;padding:.95rem;border-radius:15px;margin-bottom:.75rem}
+/* Pokémon */
+.pk-modos{display:grid;grid-template-columns:1fr 1fr;gap:.38rem;margin-bottom:.5rem}
+.pk-m{padding:.38rem;border:2px solid #86efac;border-radius:9px;background:#fff;color:#166534;font-size:.75rem;font-weight:800;cursor:pointer}
+.pk-m.act{background:#16a34a;border-color:#15803d;color:#fff}
+#bar-ent{display:flex;justify-content:space-between;background:#e0e7ff;border:1.5px solid #818cf8;border-radius:9px;padding:.3rem .55rem;margin-bottom:.45rem;font-size:.74rem;font-weight:800;color:#3730a3}
+.arena{background:linear-gradient(180deg,#dbeafe,#dcfce7);border:2px solid #86efac;border-radius:15px;padding:.5rem;margin-bottom:.45rem;display:flex;flex-direction:column;gap:.4rem}
+.fighter{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.9);border-radius:11px;padding:.34rem .5rem;gap:.45rem}
+.fighter.riv{flex-direction:row-reverse}
+.spr{font-size:2.15rem;line-height:1}
+.spr.hit{animation:hit .3s ease}
+.ps-box{flex:1;text-align:left}.fighter.riv .ps-box{text-align:right}
+.ps-nom{font-size:.75rem;font-weight:800;margin-bottom:.15rem}
+.ps-bg{width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.ps-fill{height:100%;width:100%;background:#22c55e;transition:width .3s}
+.ps-txt{font-size:.66rem;font-weight:700;color:#475569;margin-top:.08rem}
+#botin-pk{display:flex;align-items:center;justify-content:space-between;background:#fef9c3;border:2px solid #eab308;border-radius:11px;padding:.38rem .5rem;margin-bottom:.45rem;gap:.35rem;font-size:.72rem;text-align:left}
+#log-pk{background:#0f172a;color:#f8fafc;font-size:.74rem;font-weight:600;padding:.42rem .5rem;border-radius:9px;min-height:2.1rem;display:flex;align-items:center;justify-content:center;margin-bottom:.45rem}
+.movs{display:grid;grid-template-columns:repeat(2,1fr);gap:.35rem;margin-bottom:.38rem}
+.movs button{padding:.42rem .3rem;border:none;border-radius:9px;font-size:.74rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#ef4444,#f59e0b);cursor:pointer}
+.movs button:disabled{opacity:.48}
+.utils-pk{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.btn-cap{padding:.42rem;border:none;border-radius:9px;font-size:.74rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#dc2626,#991b1b);cursor:pointer}
+.btn-cap:disabled{opacity:.45}
+.btn-eq{padding:.42rem;border:2px solid #3b82f6;border-radius:9px;font-size:.74rem;font-weight:800;color:#1d4ed8;background:#eff6ff;cursor:pointer}
+#panel-eq{margin-top:.45rem;background:#fff;border:2px solid #93c5fd;border-radius:11px;padding:.45rem;text-align:left;max-height:130px;overflow-y:auto}
+.eq-row{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;padding:.3rem .45rem;font-size:.73rem;margin-top:.28rem}
+.eq-row.on{border-color:#22c55e;background:#f0fdf4}
+/* Ruleta, Tienda e Inventario */
+.rul-wrap{position:relative;width:210px;height:210px;margin:.7rem auto .85rem;display:flex;justify-content:center;align-items:center}
+.ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-top:19px solid #ef4444;z-index:5}
+#c-rul{width:210px;height:210px;border-radius:50%;border:5px solid #eab308;transition:transform 3.2s cubic-bezier(.15,.85,.18,1)}
+#c-rul.mega-wheel{border-color:#a855f7;box-shadow:0 0 18px rgba(168,85,247,.5)}
+.rul-mid{position:absolute;width:34px;height:34px;border-radius:50%;background:#fde047;border:3px solid #fff;display:flex;justify-content:center;align-items:center;font-size:1rem}
+.cat-tit{font-size:.72rem;font-weight:800;text-transform:uppercase;color:#15803d;margin:.65rem 0 .28rem}
+.lista{display:flex;flex-direction:column;gap:.38rem}
+.item{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid #bbf7d0;border-radius:11px;padding:.44rem .55rem;gap:.4rem}
+.item.esp{border:2px solid #f59e0b;background:#fffbeb}
+.item.activa-card{border:2px solid #16a34a;background:linear-gradient(135deg,#ffffff,#dcfce7);flex-direction:column;align-items:flex-start}
+.item-l{display:flex;align-items:center;gap:.45rem}
+.item-ico{font-size:1.5rem;line-height:1}
+.item-nom{font-size:.81rem;font-weight:700;color:#0f172a}
+.item-dsc{font-size:.7rem;color:#64748b}
+.tag{display:inline-block;font-size:.62rem;font-weight:800;padding:.06rem .35rem;border-radius:5px;margin-left:.2rem;background:#e2e8f0;color:#334155}
+.tag.raro{background:#dbeafe;color:#1d4ed8}.tag.leg{background:#f3e8ff;color:#7e22ce}.tag.cos{background:#cffafe;color:#0e7490}
+.btn-buy{padding:.38rem .58rem;border:none;border-radius:9px;font-size:.76rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#ef4444,#f59e0b);cursor:pointer;white-space:nowrap}
+.btn-buy.ok{background:linear-gradient(135deg,#22c55e,#16a34a)}.btn-buy.off{background:#64748b}
+/* PIZZA TYCOON INTEGRADO */
+#v-tycoon .ty-box{background:#fff7ed;border:2px dashed #fdba74;border-radius:18px;padding:.75rem;text-align:left}
+#v-tycoon .ty-hud{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border-radius:15px;padding:.65rem .8rem;margin-bottom:.6rem;text-align:center}
+#v-tycoon .ty-money{font-size:1.55rem;font-weight:900;letter-spacing:-.4px;text-shadow:0 2px 4px rgba(0,0,0,.18)}
+#v-tycoon .ty-sub{display:flex;justify-content:center;gap:.55rem;font-size:.72rem;font-weight:700;margin-top:.2rem;flex-wrap:wrap}
+#v-tycoon .ty-badge{background:rgba(255,255,255,.22);padding:.1rem .45rem;border-radius:999px}
+#v-tycoon .ty-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:.4rem;margin-bottom:.6rem;position:relative}
+#ty-cook{padding:.62rem .4rem;border:none;border-radius:12px;background:linear-gradient(135deg,#eab308,#f97316);color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #c2410c}
+#ty-cook:active{transform:translateY(2px);box-shadow:0 1px 0 #c2410c}
+#ty-exchange{padding:.62rem .35rem;border:none;border-radius:12px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #14532d}
+#ty-exchange:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed}
+.ty-float{position:absolute;left:28%;top:-4px;transform:translateX(-50%);font-weight:900;color:#15803d;font-size:.88rem;pointer-events:none;animation:popUp .7s ease-out forwards;text-shadow:0 1px 0 #fff}
+#ty-vip{width:100%;padding:.48rem;margin-bottom:.55rem;border:2px solid #eab308;border-radius:11px;background:linear-gradient(135deg,#fef08a,#fde047);color:#854d0e;font-weight:800;font-size:.76rem;cursor:pointer;animation:pulseVip 1s infinite}
+#v-tycoon .ty-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:.32rem;margin-bottom:.55rem}
+#v-tycoon .ty-tab{padding:.42rem .2rem;border:2px solid #fed7aa;border-radius:10px;background:#fff;color:#9a3412;font-weight:800;font-size:.74rem;cursor:pointer}
+#v-tycoon .ty-tab.act{background:#f97316;border-color:#f97316;color:#fff}
+#v-tycoon .ty-ctrl{display:flex;justify-content:space-between;align-items:center;margin-bottom:.42rem;font-size:.7rem;font-weight:700;color:#7c2d12}
+#v-tycoon .ty-mbtns{display:flex;gap:.2rem}
+#v-tycoon .ty-mbtn{padding:.18rem .42rem;border:1.5px solid #fdba74;border-radius:7px;background:#fff;color:#9a3412;font-weight:800;font-size:.69rem;cursor:pointer}
+#v-tycoon .ty-mbtn.act{background:#ea580c;color:#fff;border-color:#ea580c}
+#v-tycoon .ty-list{display:flex;flex-direction:column;gap:.4rem;max-height:245px;overflow-y:auto;padding-right:2px}
+#v-tycoon .ty-card{background:#fff;border:1.5px solid #fed7aa;border-radius:12px;padding:.45rem .55rem;display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+#v-tycoon .ty-card.locked{opacity:.65;background:#f8fafc;border-color:#e2e8f0}
+#v-tycoon .ty-ico{font-size:1.55rem;line-height:1;min-width:28px;text-align:center}
+#v-tycoon .ty-mid{flex:1;min-width:0}
+#v-tycoon .ty-ctop{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:800;color:#0f172a}
+#v-tycoon .ty-lvl{background:#ffedd5;color:#c2410c;font-size:.64rem;padding:.06rem .34rem;border-radius:6px}
+#v-tycoon .ty-csub{font-size:.68rem;color:#64748b;margin:.1rem 0 .22rem}
+#v-tycoon .ty-pbg{width:100%;height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+#v-tycoon .ty-pfill{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:999px}
+#v-tycoon .ty-buy{padding:.38rem .48rem;border:none;border-radius:9px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:800;font-size:.71rem;cursor:pointer;min-width:74px;text-align:center;line-height:1.15}
+#v-tycoon .ty-buy:disabled{background:#94a3b8;cursor:not-allowed}
+#v-tycoon .ty-buy.done{background:#3b82f6}
+#v-tycoon .ty-prest{background:#fff;border:1.5px solid #fed7aa;border-radius:13px;padding:.75rem;text-align:center}
+#v-tycoon .ty-prest h3{color:#9a3412;font-size:.92rem;margin-bottom:.25rem}
+#v-tycoon .ty-prest p{font-size:.73rem;color:#475569;margin-bottom:.45rem;line-height:1.35}
+#v-tycoon .ty-sbig{font-size:1.3rem;font-weight:900;color:#d97706;margin:.35rem 0}
+
+/* ===== MÓVIL ===== */
+html{-webkit-text-size-adjust:100%}
+body{min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button,.tab,.ty-tab,#z-reac,#pet-box{touch-action:manipulation}
+.pad button,#c-plat{touch-action:none}
+#toast{top:calc(16px + env(safe-area-inset-top))}
+#c-plat{height:auto;aspect-ratio:310/195}
+.ico-btn{width:40px;height:40px;font-size:1rem}
+.btn{min-height:46px}
+.btn-sec,.tab,.ty-tab,.pk-m,.ty-mbtn,.btn-buy,.ty-buy,.movs button,.btn-cap,.btn-eq{min-height:40px}
+.pad button{min-height:54px;font-size:1rem}
+.scroll-box{max-height:calc(100dvh - 210px);min-height:260px;-webkit-overflow-scrolling:touch}
+#v-tycoon .ty-list{max-height:calc(100dvh - 430px);min-height:180px}
+@media (max-width:480px){
+  body{padding:0;align-items:stretch}
+  .app{max-width:none;border-radius:0;min-height:100dvh;
+    padding:calc(.8rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) calc(.8rem + env(safe-area-inset-bottom)) calc(.8rem + env(safe-area-inset-left))}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .stage{height:105px;margin-bottom:.6rem}
+  #pet-emoji{font-size:3.2rem}
+  .scroll-box{max-height:calc(100dvh - 110px)}
+  #v-tycoon .ty-list{max-height:calc(100dvh - 300px)}
+}
+</style>
+</head>
+<body>
+<div id="toast" class="oculta"></div>
+<div id="modal-rst" class="modal oculta">
+  <div class="modal-box">
+    <h3>⚠️ ¿Reiniciar Partida?</h3>
+    <p>Se borrarán monedas, inventario, Pokémon, Tycoon y partida guardada.</p>
+    <div class="modal-btns">
+      <button id="rst-no" class="btn-sec" type="button">Cancelar</button>
+      <button id="rst-si" class="btn" type="button">Sí, reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<main class="app">
+  <header class="top">
+    <h1>Mascota Virtual</h1>
+    <div class="top-r">
+      <button id="b-save" class="ico-btn" title="Guardar">💾</button>
+      <button id="b-load" class="ico-btn" title="Cargar">📂</button>
+      <button id="b-rst" class="ico-btn rst" title="Reiniciar">🔄</button>
+      <div class="coins">🪙 <span id="v-coins">0</span></div>
+    </div>
+  </header>
+
+  <!-- VISTA MASCOTA -->
+  <div id="v-mascota">
+    <div class="stage">
+      <div id="aviso-egg"></div>
+      <div id="tag-pet">🦔 Erizo Clásico</div>
+      <div id="pet-box"><div id="pet-acc"></div><div id="pet-emoji">🦔</div></div>
+      <div id="comp-box">
+        <div id="comp-emo">🥚</div>
+        <div id="comp-txt">10s</div>
+      </div>
+    </div>
+    <section class="stats">
+      <div><label><span>🍖 Comida</span><span id="v-comida">100%</span></label><div class="bar-bg"><div id="b-comida" class="bar-fill"></div></div></div>
+      <div><label><span>🎾 Alegría</span><span id="v-alegria">100%</span></label><div class="bar-bg"><div id="b-alegria" class="bar-fill"></div></div></div>
+      <div><label><span>⚡ Energía</span><span id="v-energia">100%</span></label><div class="bar-bg"><div id="b-energia" class="bar-fill"></div></div></div>
+    </section>
+    <section class="grid-btn">
+      <button id="b-comer" class="btn" type="button">Alimentar</button>
+      <button id="b-jugar" class="btn" type="button">Jugar</button>
+      <button id="b-dormir" class="btn" type="button">Dormir</button>
+      <button id="b-tienda" class="btn" type="button">Tienda</button>
+      <button id="b-ruleta" class="btn" type="button">🎡 Ruleta</button>
+      <button id="b-lab" class="btn" type="button">🧪 Lab.</button>
+      <button id="b-tycoon" class="btn ty-main" type="button">🍕 Tycoon</button>
+      <button id="b-inv" class="btn inv-main" type="button">🐾 Mascotas</button>
+    </section>
+  </div>
+
+  <!-- PIZZA TYCOON -->
+  <section id="v-tycoon" class="oculta">
+    <div class="sub-top">
+      <button class="btn-sec back" type="button">⬅️ Volver</button>
+      <div class="pill" style="background:#ffedd5;color:#9a3412">Chef: <span id="ty-chef">🦔 Erizo Clásico</span></div>
+    </div>
+    <div class="ty-box">
+      <div class="ty-hud">
+        <div id="ty-dinero" class="ty-money">$0</div>
+        <div class="ty-sub">
+          <span>⚡ <b id="ty-pps">$0/s</b></span>
+          <span class="ty-badge">⭐ <b id="ty-stars">0</b> (+<b id="ty-bonus">0</b>%)</span>
+        </div>
+      </div>
+
+      <div id="ty-actions" class="ty-actions">
+        <button id="ty-cook" type="button">🍕 Hornear (+<span id="ty-click">$1</span>)</button>
+        <button id="ty-exchange" type="button" disabled>🏦 +0 🪙 ($20 c/u)</button>
+      </div>
+
+      <button id="ty-vip" class="oculta" type="button">🤑 ¡CLIENTE VIP! Tocá: +<span id="ty-vip-val"></span> y +3 🪙</button>
+
+      <nav class="ty-nav">
+        <button class="ty-tab act" data-tytab="negocios" type="button">🏪 Negocios</button>
+        <button class="ty-tab" data-tytab="mejoras" type="button">⚡ Mejoras</button>
+        <button class="ty-tab" data-tytab="prestigio" type="button">⭐ Franquicia</button>
+      </nav>
+
+      <div id="ty-sub-negocios">
+        <div class="ty-ctrl">
+          <span>Hito x2 y +5 🪙 cada 10 nv.</span>
+          <div class="ty-mbtns">
+            <button class="ty-mbtn act" data-m="1" type="button">x1</button>
+            <button class="ty-mbtn" data-m="10" type="button">x10</button>
+            <button class="ty-mbtn" data-m="max" type="button">MAX</button>
+          </div>
+        </div>
+        <div id="ty-l-negocios" class="ty-list"></div>
+      </div>
+
+      <div id="ty-sub-mejoras" class="oculta">
+        <div id="ty-l-mejoras" class="ty-list"></div>
+      </div>
+
+      <div id="ty-sub-prestigio" class="oculta">
+        <div class="ty-prest">
+          <h3>⭐ Expandir Franquicia</h3>
+          <p>Reiniciá tus pizzerías actuales para ganar <b>Estrellas Michelin</b>. Cada estrella suma <b>+15%</b> permanente a todas tus ganancias.</p>
+          <div style="font-size:.72rem;color:#64748b">Ganancias acumuladas: <b id="ty-total">$0</b></div>
+          <div class="ty-sbig">+<span id="ty-gain-stars">0</span> ⭐</div>
+          <button id="ty-prestige-btn" class="ty-buy" style="width:100%;padding:.55rem;font-size:.8rem" type="button">Abrir Nueva Franquicia ⭐</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVENTARIO DE MASCOTAS -->
+  <section id="v-inv" class="oculta">
+    <div class="sub-top"><button class="btn-sec back" type="button">⬅️ Volver</button><div id="inv-total" class="pill">🐾 1 mascota</div></div>
+    <div class="box scroll-box">
+      <h2>Inventario de Mascotas</h2>
+      <p class="sub">Equipá cualquiera de tus compañeros desbloqueados.</p>
+      <div class="cat-tit">Mascota Equipada Ahora</div>
+      <div id="inv-activa"></div>
+      <div id="tit-inv-eri" class="cat-tit">🦔 Erizos Desbloqueados</div>
+      <div id="inv-erizos" class="lista"></div>
+      <div id="tit-inv-ecl" class="cat-tit">🥚 Animales Eclosionados</div>
+      <div id="inv-ecl" class="lista"></div>
+      <div id="tit-inv-pk" class="cat-tit">⚔️ Pokémon Capturados</div>
+      <div id="inv-pk" class="lista"></div>
+    </div>
+  </section>
+
+  <!-- MINIJUEGOS -->
+  <section id="v-jugar" class="oculta">
+    <div class="sub-top"><button class="btn-sec back" type="button">⬅️ Volver</button><div class="pill">🎾 <span id="m-alegria">100%</span> | ⚡ <span id="m-energia">100%</span></div></div>
+    <nav class="tabs">
+      <button class="tab act" type="button" data-t="plataformas">1. Plataformas</button>
+      <button class="tab" type="button" data-t="reaccion">2. Reacción</button>
+      <button class="tab" type="button" data-t="tiempo">3. Tiempo</button>
+      <button id="tab-pk" class="tab lock" type="button" data-t="batalla">🔒 4. Pokémon</button>
+    </nav>
+
+    <div id="plataformas" class="box">
+      <h2>Salto Extremo</h2>
+      <p class="sub">Esquivá la 🐝 (+3 🪙 por 🍎)</p>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;color:#166534;margin-bottom:.35rem"><span>🍎 <b id="p-pts">0</b></span><span>🏆 <b id="p-rec">0</b></span></div>
+      <canvas id="c-plat" width="310" height="195"></canvas>
+      <div class="pad"><button id="p-izq" type="button">⬅️</button><button id="p-sal" type="button">Saltar ⬆️</button><button id="p-der" type="button">➡️</button></div>
+    </div>
+
+    <div id="reaccion" class="box oculta">
+      <h2>Reflejos Rápidos</h2>
+      <p class="sub">Tocá apenas cambie a verde (hasta +10 🪙)</p>
+      <div id="z-reac" class="r-rep">Tocá para empezar</div>
+      <p class="sub">Récord: <b id="r-rec">--</b></p>
+    </div>
+
+    <div id="tiempo" class="box oculta">
+      <h2>Cronómetro a Ciegas</h2>
+      <p class="sub">Frená en <b>5.00 s</b> (se oculta a los 2s)</p>
+      <div id="reloj" class="reloj">0.00 s</div>
+      <p id="res-t" class="sub">Presioná Iniciar</p>
+      <button id="b-tiempo" class="btn" type="button" style="width:100%">Iniciar</button>
+    </div>
+
+    <div id="batalla" class="box oculta">
+      <h2>Aventura Pokémon</h2>
+      <div class="pk-modos">
+        <button id="m-salv" class="pk-m act" type="button">🌿 Salvaje</button>
+        <button id="m-ent" class="pk-m" type="button">🧢 Entrenadores</button>
+      </div>
+      <div id="bar-ent" class="oculta"><span id="ent-nom"></span><span id="ent-ico"></span></div>
+      <div class="arena">
+        <div class="fighter riv"><div id="spr-riv" class="spr">🦊</div><div class="ps-box"><div id="nom-riv" class="ps-nom"></div><div class="ps-bg"><div id="ps-riv" class="ps-fill"></div></div><div id="txt-riv" class="ps-txt"></div></div></div>
+        <div class="fighter"><div id="spr-jug" class="spr">🦔</div><div class="ps-box"><div id="nom-jug" class="ps-nom"></div><div class="ps-bg"><div id="ps-jug" class="ps-fill"></div></div><div id="txt-jug" class="ps-txt"></div></div></div>
+      </div>
+      <div id="botin-pk" class="oculta">
+        <div><b id="bot-tit"></b><div id="bot-sub" style="color:#854d0e;font-size:.66rem"></div></div>
+        <div style="display:flex;gap:.25rem">
+          <button id="b-rec1" class="btn-buy ok" type="button"></button>
+          <button id="b-recAll" class="btn-buy oculta" type="button"></button>
+        </div>
+      </div>
+      <div id="log-pk">¡Un rival apareció!</div>
+      <div id="movs-pk" class="movs"></div>
+      <div class="utils-pk">
+        <button id="b-cap" class="btn-cap" type="button">🔴 Capturar (5)</button>
+        <button id="b-eq" class="btn-eq" type="button">🎒 Equipo (1)</button>
+      </div>
+      <div id="panel-eq" class="oculta"><div style="display:flex;justify-content:space-between;font-size:.73rem;font-weight:800;color:#1e3a8a"><span>Tu Equipo</span><span id="eq-esf">🔴 x5</span></div><div id="lista-eq"></div></div>
+      <button id="b-next" class="btn oculta" type="button" style="width:100%;margin-top:.4rem">Siguiente Combate ⚔️</button>
+    </div>
+  </section>
+
+  <!-- RULETA -->
+  <section id="v-ruleta" class="oculta">
+    <div class="sub-top"><button class="btn-sec back" type="button">⬅️ Volver</button><div id="mega-info" class="pill">🌟 Mega Giro: 0/10</div></div>
+    <div class="box">
+      <h2 id="tit-ruleta">Ruleta de la Suerte</h2>
+      <p id="sub-ruleta" class="sub">Cada 10 giros desbloqueás un <b>Mega Giro</b> épico.</p>
+      <div class="rul-wrap"><div class="ptr"></div><canvas id="c-rul" width="210" height="210"></canvas><div id="rul-mid" class="rul-mid">🦔</div></div>
+      <p id="res-rul" class="sub" style="font-weight:700;color:#166534">¡Tocá para girar!</p>
+      <button id="b-girar" class="btn" type="button" style="width:100%">Girar Ruleta 🎡</button>
+    </div>
+  </section>
+
+  <!-- TIENDA -->
+  <section id="v-tienda" class="oculta">
+    <div class="sub-top"><button class="btn-sec back" type="button">⬅️ Volver</button><div class="pill">🍖 <span id="t-comida">100%</span> | ⚡ <span id="t-energia">100%</span></div></div>
+    <div class="box scroll-box">
+      <h2>Tienda del Bosque</h2>
+      <p id="msg-tienda" class="sub" style="font-weight:700;color:#166534">Comprá mascotas, huevos e ítems.</p>
+      <div class="cat-tit">Pokémon y Captura</div><div id="l-esp" class="lista"></div>
+      <div class="cat-tit">Variantes de Erizo</div><div id="l-eri" class="lista"></div>
+      <div class="cat-tit">Huevos de Compañeros</div><div id="l-hue" class="lista"></div>
+      <div class="cat-tit">Comida y Pociones</div><div id="l-con" class="lista"></div>
+      <div class="cat-tit">Accesorios</div><div id="l-acc" class="lista"></div>
+    </div>
+  </section>
+
+  <!-- LABORATORIO -->
+  <section id="v-lab" class="oculta">
+    <div class="sub-top"><button class="btn-sec back" type="button">⬅️ Volver</button><div class="pill">🧪 Prof. Árbol</div></div>
+    <div class="box scroll-box">
+      <h2>Laboratorio Pokémon</h2>
+      <p id="msg-lab" class="sub" style="font-weight:700;color:#166534">Curá tu equipo y revisá sus ataques.</p>
+      <button id="b-curar" class="btn" type="button" style="width:100%;margin-bottom:.75rem">🏥 Curar Equipo (Gratis)</button>
+      <div id="l-lab" class="lista"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id), lim = v => Math.max(0, Math.min(100, v));
+
+/* 27 ESPECIES, ERIZOS Y HUEVOS */
+const rawEsp = {
+  Erizo:'💥 Placaje|d|16,📌 Púas x2|2|9,🍓 Baya|c|22,⚡ Neón|x|30|.75',Zorro:'🐾 Zarpazo|d|15,🔥 Ascuas|d|20,🍖 Carne|c|20,☄️ Fuego|x|35|.6',
+  Murciélago:'💨 Tornado|d|14,🦇 Mordida|d|18,🩸 Curar|c|18,🔊 Sonido x2|2|8',Escorpión:'🦀 Pinza|d|17,☠️ Veneno|d|22,🛡️ Coraza|c|15,🦂 Aguijón|x|32|.7',
+  Lobo:'🐾 Placaje|d|16,🦷 Colmillo|d|24,🌕 Aullido|c|18,🐺 Furia x2|2|11','Dragón Bebé':'🐾 Garra|d|18,🔥 Aliento|d|25,💤 Siesta|c|25,☄️ Meteoro|x|45|.5',
+  'Búho Sabio':'💨 Brisa|d|15,🌪️ Tajo|d|21,🪶 Plumaje|c|20,👁️ Visión x2|2|10',Ardilla:'🐾 Arañazo|d|14,🌰 Nuez|d|19,🐿️ Comer|c|22,⚡ Rápido x2|2|8',
+  Ciervo:'🐾 Patada|d|16,🦌 Cornada|d|23,🌿 Hierba|c|25,✨ Luz|x|30|.7',Panda:'🐾 Golpe|d|18,🎋 Bambú|d|24,💤 Dormir|c|30,🐼 Peso x2|2|12',
+  Unicornio:'🐾 Coz|d|17,✨ Destello|d|26,💖 Aura|c|28,🌈 Arcoíris|x|40|.65',Tigre:'🐾 Zarpazo|d|19,🔥 Colmillo|d|25,🥩 Festín|c|22,🐅 Furia x2|2|12',
+  Tiburón:'🌊 Oleaje|d|17,🦈 Mordida|d|26,💧 Nado|c|20,🌀 Remolino x2|2|11',Águila:'🪶 Picotazo|d|16,🌪️ Vendaval|d|22,🌤️ Brisa|c|24,🦅 Caída|x|36|.65',
+  Serpiente:'🐍 Mordisco|d|15,🧪 Veneno|d|23,🌿 Muda|c|21,💫 Espiral x2|2|10',Pulpo:'🐙 Tentáculo|d|16,🖤 Tinta|d|21,🫧 Regenerar|c|26,🌊 Marea x2|2|10',
+  Cocodrilo:'🐊 Coletazo|d|19,🦷 Triturar|d|27,☀️ Sol|c|20,💥 Emboscada|x|38|.6',Pingüino:'❄️ Pico Frío|d|15,🧊 Ventisca|d|22,🐟 Pescado|c|25,🐧 Desliz x2|2|9',
+  León:'🐾 Garra Real|d|20,☀️ Rugido|d|26,👑 Melena|c|24,🦁 Rey|x|42|.6',Fénix:'🔥 Ala Ígnea|d|21,☄️ Llamarada|d|28,✨ Renacer|c|32,💥 Explosión|x|46|.55',
+  Pollito:'🐤 Picotazo|d|14,💨 Aleteo|d|18,🌾 Semilla|c|24,🐣 Pío x2|2|9',Conejito:'🐾 Patadita|d|15,🥕 Zanahoria|c|25,💨 Salto x2|2|10,⚡ Velocidad|x|32|.7',
+  Tortuga:'💧 Burbuja|d|15,🛡️ Caparazón|c|28,🌊 Ola|d|21,🪨 Roca|x|34|.65',Gatito:'🐾 Arañazo|d|16,🧶 Ovillo|d|20,🥛 Leche|c|24,😼 Zarpas x2|2|10',
+  Mapache:'🐾 Robo|d|16,🍃 Hoja|d|21,🍎 Manzana|c|24,🦝 Astucia x2|2|10',Koala:'🌿 Eucalipto|c|28,🐾 Abrazo|d|16,💤 Sueño|d|22,🌳 Tronco|x|35|.65',
+  Alien:'🛸 Rayo OVNI|d|21,🌌 Gravedad|d|27,🧬 Mutación|c|30,☄️ Cosmos|x|46|.6'
+};
+const movsEsp = {};
+for (const [k, v] of Object.entries(rawEsp)) movsEsp[k] = v.split(',').map(m => { const [n, t, b, p] = m.split('|'); return { n, t, b: +b, p: p ? +p : 1 }; });
+
+const erizos = [
+  ['clasico','Erizo Clásico','none',0,100],['nevado','Erizo Nevado','grayscale(1) brightness(1.38)',30,110],
+  ['fuego','Erizo Fuego','sepia(1) saturate(4.5) hue-rotate(-25deg)',50,120],['toxico','Erizo Tóxico','hue-rotate(85deg) saturate(2.5)',70,125],
+  ['cosmico','Erizo Cósmico','hue-rotate(250deg) saturate(2.8) brightness(1.1)',110,135],['dorado','Erizo Dorado','sepia(1) saturate(5) hue-rotate(12deg) brightness(1.15)',160,150]
+].map(([id, nom, fil, pre, ps]) => ({ id, nom, ico: '🦔', fil, pre, ps }));
+
+const huevos = [
+  ['🥚','Huevo Bosque','Común','',10,15,[['🐥','Pollito',95],['🐰','Conejito',100],['🐢','Tortuga',110],['🐱','Gatito',100]]],
+  ['🪺','Huevo Místico','Raro','raro',20,40,[['🦊','Zorro',110],['🦉','Búho Sabio',105],['🦝','Mapache',105],['🐨','Koala',115]]],
+  ['🔮','Huevo Ancestral','Legendario','leg',30,85,[['🐉','Dragón Bebé',130],['🦄','Unicornio',125],['🔥','Fénix',135],['🐅','Tigre',125]]],
+  ['🌌','Huevo Cósmico','Cósmico','cos',40,130,[['👾','Alien',145],['🐙','Pulpo',130],['🪽','Pegaso',140,'Unicornio']]]
+].map(([ico, nom, rar, tag, t, pre, pos]) => ({ ico, nom, rar, tag, t, pre, pos: pos.map(([i, n, ps, esp]) => ({ ico: i, nom: n, ps, esp: esp || n })) }));
+
+const nuevoTycoon = () => ({
+  dinero:0, totalGanado:0, estrellas:0,
+  niveles:{ horno:0, moto:0, local:0, truck:0, fabrica:0, espacio:0 },
+  progreso:{ horno:0, moto:0, local:0, truck:0, fabrica:0, espacio:0 },
+  mejoras:[]
+});
+
+/* ESTADO, GUARDADO Y REINICIO */
+const initEstado = () => ({
+  comida:100, alegria:100, energia:100, monedas:0, giros:0, accAct:null, accComp:[],
+  erizoAct:'clasico', erizosOk:['clasico'],
+  pet:{ tipo:'erizo', id:'clasico', nom:'Erizo Clásico', ico:'🦔', fil:'none', esp:'Erizo', ps:100 },
+  eclosionados:[], pkOn:false, huevoInc:null, esferas:5,
+  equipo:[{ esp:'Erizo', nom:'Erizo Clásico', ico:'🦔', fil:'none', maxPs:100, ps:100 }], idxPk:0,
+  ty: nuevoTycoon()
+});
+const st = initEstado(), KEY = 'mascota_save_v6';
+let vista = 'mascota', tabAct = 'plataformas', tInact;
+
+function toast(m) { const el = $('toast'); el.textContent = m; el.classList.remove('oculta'); el.classList.add('mostrar'); setTimeout(() => { el.classList.remove('mostrar'); setTimeout(() => el.classList.add('oculta'), 250); }, 2300); }
+const guardarAuto = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+function usarMascota(d) {
+  st.pet = { tipo:d.tipo, id:d.id||d.nom, nom:d.nom, ico:d.ico, fil:d.fil||'none', esp:d.esp||d.nom, ps:d.ps||100 };
+  if (d.tipo === 'erizo') st.erizoAct = d.id;
+  if (st.equipo.length) st.equipo[0] = { esp:st.pet.esp, nom:st.pet.nom, ico:st.pet.ico, fil:st.pet.fil, maxPs:st.pet.ps, ps:st.pet.ps };
+  guardarAuto(); ui(); if (vista === 'inv') renderInv(); if (vista === 'tycoon') actualizarTyHUD(); if (typeof uiBatalla === 'function') { uiBatalla(); renderMovs(); }
+}
+
+function cargarSave(silencioso = false) {
+  const g = localStorage.getItem(KEY) || localStorage.getItem('mascota_save_v5');
+  if (!g) { if (!silencioso) toast('❌ Sin partida guardada'); return; }
+  const data = JSON.parse(g);
+  Object.assign(st, initEstado(), data);
+  st.ty = Object.assign(nuevoTycoon(), data.ty || {});
+  if (data.compEcl && !st.eclosionados.some(a => a.nom === data.compEcl.nom)) st.eclosionados.push({ ...data.compEcl, cant: 1 });
+  delete st.compEcl;
+  const t = $('tab-pk'); t.classList.toggle('lock', !st.pkOn); t.textContent = st.pkOn ? '⚔️ 4. Pokémon' : '🔒 4. Pokémon';
+  ui(); if (vista === 'tienda') renderTienda(); if (vista === 'lab') renderLab(); if (vista === 'inv') renderInv(); if (vista === 'ruleta') drawRuleta();
+  if (vista === 'tycoon') { renderTyNegocios(); renderTyMejoras(); actualizarTyHUD(); }
+  if (!silencioso) toast('📂 ¡Cargado!');
+}
+
+$('b-save').onclick = () => { guardarAuto(); toast('💾 ¡Guardado!'); };
+$('b-load').onclick = () => cargarSave(false);
+$('b-rst').onclick = () => $('modal-rst').classList.remove('oculta');
+$('rst-no').onclick = () => $('modal-rst').classList.add('oculta');
+$('rst-si').onclick = () => {
+  localStorage.removeItem(KEY); localStorage.removeItem('mascota_save_v5');
+  Object.assign(st, initEstado());
+  pkBatalla = pkLock = false; botinHuevos = []; recPlat = 0; recReac = Infinity;
+  $('p-rec').textContent = '0'; $('r-rec').textContent = '--'; resetPlat();
+  const t = $('tab-pk'); t.classList.add('lock'); t.textContent = '🔒 4. Pokémon'; setTab('plataformas');
+  renderTyNegocios(); renderTyMejoras(); actualizarTyHUD();
+  $('modal-rst').classList.add('oculta'); ir('mascota'); toast('🔄 ¡Partida reiniciada!');
+};
+
+/* INTERFAZ PRINCIPAL */
+function ir(v) {
+  vista = v;
+  ['mascota','tycoon','inv','jugar','tienda','ruleta','lab'].forEach(s => $('v-' + s).classList.toggle('oculta', v !== s));
+  ui(); resetInact();
+}
+document.querySelectorAll('.back').forEach(b => b.onclick = () => ir('mascota'));
+function addCoins(n) { if (n > 0) { st.monedas += n; $('v-coins').textContent = st.monedas; guardarAuto(); } }
+function resetInact() {
+  clearTimeout(tInact);
+  tInact = setTimeout(() => { if (st.energia > 0 && vista === 'mascota') { const m = $('pet-box'); m.classList.remove('flip'); void m.offsetWidth; m.classList.add('flip'); } resetInact(); }, 20000);
+}
+$('pet-box').addEventListener('animationend', () => $('pet-box').classList.remove('flip'));
+function animPet(t) { const m = $('pet-box'); m.classList.remove('flip'); m.style.transform = t; setTimeout(() => m.style.transform = '', 200); }
+
+function ui() {
+  ['comida','alegria','energia'].forEach(k => { $('b-' + k).style.width = st[k] + '%'; $('v-' + k).textContent = st[k] + '%'; });
+  $('m-alegria').textContent = st.alegria + '%'; $('m-energia').textContent = $('t-energia').textContent = st.energia + '%';
+  $('t-comida').textContent = st.comida + '%'; $('v-coins').textContent = st.monedas;
+
+  $('pet-emoji').textContent = st.energia <= 0 ? '😵' : st.pet.ico;
+  $('pet-emoji').style.filter = st.energia <= 0 ? 'none' : st.pet.fil;
+  $('tag-pet').textContent = `${st.pet.ico} ${st.pet.nom}`;
+
+  const acc = $('pet-acc'); acc.textContent = st.accAct ? st.accAct.ico : ''; acc.className = st.accAct ? st.accAct.tipo : '';
+  const cb = $('comp-box'), ce = $('comp-emo'), ct = $('comp-txt');
+  if (st.huevoInc) { cb.classList.add('ver'); ce.textContent = st.huevoInc.ico; ce.className = 'inc'; ct.textContent = `🥚 ${st.huevoInc.t}s`; }
+  else { cb.classList.remove('ver'); }
+}
+
+$('b-comer').onclick = () => { st.comida = lim(st.comida + 20); st.alegria = lim(st.alegria + 5); st.energia = lim(st.energia - 10); animPet('scale(1.2)'); ui(); resetInact(); };
+$('b-dormir').onclick = () => { st.energia = lim(st.energia + 25); st.alegria = lim(st.alegria - 5); animPet('scale(.9) rotate(8deg)'); ui(); resetInact(); };
+$('b-jugar').onclick = () => ir('jugar');
+$('b-ruleta').onclick = () => { drawRuleta(); $('res-rul').textContent = st.giros >= 10 ? '🔥 ¡MEGA GIRO DISPONIBLE!' : '¡Tocá para girar!'; ir('ruleta'); };
+$('b-tienda').onclick = () => { renderTienda(); ir('tienda'); };
+$('b-lab').onclick = () => { renderLab(); ir('lab'); };
+$('b-inv').onclick = () => { renderInv(); ir('inv'); };
+$('b-tycoon').onclick = () => { renderTyNegocios(); renderTyMejoras(); actualizarTyHUD(); ir('tycoon'); };
+
+setInterval(() => { st.energia = Math.max(0, st.energia - 3); ui(); }, 3000);
+setInterval(() => {
+  if (!st.huevoInc) return;
+  if (--st.huevoInc.t <= 0) {
+    const h = st.huevoInc, el = h.pos[Math.floor(Math.random() * h.pos.length)];
+    const nuevo = { ico:el.ico, nom:el.nom, rar:h.rar, esp:el.esp, ps:el.ps, cant:1 };
+    st.huevoInc = null;
+    const existente = st.eclosionados.find(a => a.nom === nuevo.nom);
+    if (existente) existente.cant = (existente.cant || 1) + 1;
+    else st.eclosionados.push(nuevo);
+    st.alegria = lim(st.alegria + 20);
+    guardarAuto();
+    const av = $('aviso-egg');
+    av.textContent = `🎉 ¡Nació ${el.nom} ${el.ico} y se guardó en tu Inventario!`;
+    av.style.display = 'block';
+    setTimeout(() => av.style.display = 'none', 4500);
+    toast(`🐾 ¡${el.nom} ${el.ico} guardado en Mis Mascotas!`);
+    if (vista === 'inv') renderInv();
+  }
+  ui();
+}, 1000);
+resetInact();
+
+/* =========================================
+   PIZZA TYCOON INTEGRADO
+   ========================================= */
+const TY_NEGOCIOS = [
+  { id:'horno', ico:'🧑‍🍳', nom:'Horno Casero', baseCost:10, baseProd:2, ciclo:1.0 },
+  { id:'moto', ico:'🛵', nom:'Reparto en Moto', baseCost:100, baseProd:18, ciclo:1.5 },
+  { id:'local', ico:'🏪', nom:'Pizzería Centro', baseCost:1100, baseProd:140, ciclo:2.2 },
+  { id:'truck', ico:'🚚', nom:'Food Truck Gourmet', baseCost:12000, baseProd:1100, ciclo:3.0 },
+  { id:'fabrica', ico:'🏭', nom:'Mega Fábrica', baseCost:130000, baseProd:9500, ciclo:4.0 },
+  { id:'espacio', ico:'🚀', nom:'Pizza Galáctica', baseCost:1500000, baseProd:85000, ciclo:5.0 }
+];
+const TY_MEJORAS = [
+  { id:'m1', ico:'🧤', nom:'Guantes Térmicos', desc:'Hornear manual x3', cost:50, tipo:'click', mult:3 },
+  { id:'m2', ico:'🍅', nom:'Salsa Secreta', desc:'Horno Casero x2', cost:250, tipo:'neg', target:'horno', mult:2 },
+  { id:'m3', ico:'📱', nom:'App de Delivery', desc:'Reparto en Moto x2', cost:1500, tipo:'neg', target:'moto', mult:2 },
+  { id:'m4', ico:'📺', nom:'Publicidad Viral', desc:'Todos los negocios x2', cost:12000, tipo:'all', mult:2 },
+  { id:'m5', ico:'👨‍🍳', nom:'Chef Estrella', desc:'Clics y negocios x3', cost:90000, tipo:'both', mult:3 },
+  { id:'m6', ico:'💎', nom:'Horno de Diamante', desc:'Todos los negocios x4', cost:750000, tipo:'all', mult:4 }
+];
+let tyBuyMode = 1, tyVipRecomp = 0;
+
+function fmtTy(n) {
+  if (n < 1000) return '$' + Math.floor(n).toLocaleString('es-AR');
+  const suf = ['K','M','B','T','Qa','Qi'];
+  let idx = -1;
+  while (n >= 1000 && idx < suf.length - 1) { n /= 1000; idx++; }
+  return '$' + n.toFixed(2) + suf[idx];
+}
+
+const tyMultStars = () => 1 + st.ty.estrellas * 0.15;
+function tyMultGlobal() {
+  let m = tyMultStars();
+  TY_MEJORAS.forEach(u => { if (st.ty.mejoras.includes(u.id) && (u.tipo === 'all' || u.tipo === 'both')) m *= u.mult; });
+  return m;
+}
+function tyMultNeg(n) {
+  const lvl = st.ty.niveles[n.id];
+  if (lvl <= 0) return 0;
+  let m = Math.pow(2, Math.floor(lvl / 10)) * tyMultGlobal();
+  TY_MEJORAS.forEach(u => { if (st.ty.mejoras.includes(u.id) && u.tipo === 'neg' && u.target === n.id) m *= u.mult; });
+  return m;
+}
+const tyProdCiclo = n => st.ty.niveles[n.id] * n.baseProd * n.ciclo * tyMultNeg(n);
+const tyPpsTotal = () => TY_NEGOCIOS.reduce((acc, n) => acc + (st.ty.niveles[n.id] > 0 ? tyProdCiclo(n) / n.ciclo : 0), 0);
+
+function tyValorClic() {
+  let m = tyMultStars();
+  TY_MEJORAS.forEach(u => { if (st.ty.mejoras.includes(u.id) && (u.tipo === 'click' || u.tipo === 'both')) m *= u.mult; });
+  return Math.max(1, Math.floor((1 + tyPpsTotal() * 0.08) * m));
+}
+function tyCalcCompra(n, modo) {
+  const r = 1.15, lvl = st.ty.niveles[n.id], p0 = n.baseCost * Math.pow(r, lvl);
+  if (modo === 1) return { cant: 1, costo: Math.floor(p0) };
+  if (modo === 10) return { cant: 10, costo: Math.floor(p0 * (Math.pow(r, 10) - 1) / (r - 1)) };
+  let cant = Math.floor(Math.log(1 + (st.ty.dinero * (r - 1)) / p0) / Math.log(r));
+  if (cant < 1) cant = 1;
+  return { cant, costo: Math.floor(p0 * (Math.pow(r, cant) - 1) / (r - 1)) };
+}
+function tyGanar(c) { st.ty.dinero += c; st.ty.totalGanado += c; }
+
+$('ty-cook').onclick = () => {
+  const v = tyValorClic();
+  tyGanar(v);
+  const f = document.createElement('div');
+  f.className = 'ty-float'; f.textContent = '+' + fmtTy(v);
+  $('ty-actions').appendChild(f);
+  setTimeout(() => f.remove(), 700);
+  actualizarTyHUD();
+};
+
+$('ty-exchange').onclick = () => {
+  const coins = Math.floor(st.ty.dinero / 20);
+  if (coins <= 0) return;
+  st.ty.dinero -= coins * 20;
+  addCoins(coins);
+  toast(`🪙 ¡Cambiaste ganancias por +${coins} monedas!`);
+  renderTyNegocios();
+  actualizarTyHUD();
+};
+
+function comprarTyNeg(id) {
+  const n = TY_NEGOCIOS.find(x => x.id === id);
+  const { cant, costo } = tyCalcCompra(n, tyBuyMode);
+  if (st.ty.dinero < costo) return;
+  const antes = Math.floor(st.ty.niveles[id] / 10);
+  st.ty.dinero -= costo;
+  st.ty.niveles[id] += cant;
+  const despues = Math.floor(st.ty.niveles[id] / 10);
+  if (despues > antes) {
+    const bonusCoins = (despues - antes) * 5;
+    addCoins(bonusCoins);
+    toast(`🔥 ¡${n.nom} Nv.${despues * 10} (x2 y +${bonusCoins} 🪙)!`);
+  }
+  guardarAuto(); renderTyNegocios(); actualizarTyHUD();
+}
+
+function comprarTyMejora(id) {
+  const u = TY_MEJORAS.find(x => x.id === id);
+  if (st.ty.mejoras.includes(id) || st.ty.dinero < u.cost) return;
+  st.ty.dinero -= u.cost;
+  st.ty.mejoras.push(id);
+  toast(`⚡ ¡Mejora: ${u.nom}!`);
+  guardarAuto(); renderTyMejoras(); renderTyNegocios(); actualizarTyHUD();
+}
+
+setInterval(() => {
+  if (!$('ty-vip').classList.contains('oculta')) return;
+  const pps = tyPpsTotal();
+  if (pps <= 0) return;
+  tyVipRecomp = Math.max(25, Math.floor(pps * 15));
+  $('ty-vip-val').textContent = fmtTy(tyVipRecomp);
+  $('ty-vip').classList.remove('oculta');
+  setTimeout(() => $('ty-vip').classList.add('oculta'), 10000);
+}, 28000);
+
+$('ty-vip').onclick = () => {
+  tyGanar(tyVipRecomp);
+  addCoins(3);
+  $('ty-vip').classList.add('oculta');
+  toast(`🤑 ¡VIP: +${fmtTy(tyVipRecomp)} y +3 🪙!`);
+  actualizarTyHUD();
+};
+
+const tyEstrellasDisp = () => Math.floor(Math.sqrt(st.ty.totalGanado / 25000));
+$('ty-prestige-btn').onclick = () => {
+  const ganar = tyEstrellasDisp();
+  if (ganar <= 0) return toast('Necesitás al menos $25.000 acumulados');
+  const totalStars = st.ty.estrellas + ganar;
+  st.ty = nuevoTycoon();
+  st.ty.estrellas = totalStars;
+  guardarAuto(); renderTyNegocios(); renderTyMejoras(); actualizarTyHUD();
+  toast(`⭐ ¡Nueva franquicia con ${st.ty.estrellas} estrellas!`);
+};
+
+function renderTyNegocios() {
+  const cont = $('ty-l-negocios'); cont.innerHTML = '';
+  TY_NEGOCIOS.forEach((n, idx) => {
+    const lvl = st.ty.niveles[n.id];
+    const prevOk = idx === 0 || st.ty.niveles[TY_NEGOCIOS[idx - 1].id] > 0;
+    const { cant, costo } = tyCalcCompra(n, tyBuyMode);
+    const pps = lvl > 0 ? tyProdCiclo(n) / n.ciclo : n.baseProd * tyMultGlobal();
+    const hito = Math.pow(2, Math.floor(lvl / 10));
+    const card = document.createElement('div');
+    card.className = `ty-card ${lvl === 0 && !prevOk ? 'locked' : ''}`;
+    card.innerHTML = `
+      <div class="ty-ico">${n.ico}</div>
+      <div class="ty-mid">
+        <div class="ty-ctop"><span>${n.nom}</span><span class="ty-lvl">Nv.${lvl}${hito > 1 ? ` (x${hito})` : ''}</span></div>
+        <div class="ty-csub">${lvl > 0 ? `Produce <b>${fmtTy(pps)}/s</b>` : `Desbloquea +${fmtTy(pps)}/s`}</div>
+        <div class="ty-pbg"><div id="ty-bar-${n.id}" class="ty-pfill" style="width:${(st.ty.progreso[n.id]/n.ciclo)*100}%"></div></div>
+      </div>
+      <button id="ty-buy-${n.id}" class="ty-buy" type="button" ${st.ty.dinero < costo ? 'disabled' : ''}>+${cant}<br>${fmtTy(costo)}</button>
+    `;
+    card.querySelector('button').onclick = () => comprarTyNeg(n.id);
+    cont.appendChild(card);
+  });
+}
+
+function renderTyMejoras() {
+  const cont = $('ty-l-mejoras'); cont.innerHTML = '';
+  TY_MEJORAS.forEach(u => {
+    const ok = st.ty.mejoras.includes(u.id);
+    const card = document.createElement('div');
+    card.className = 'ty-card';
+    card.innerHTML = `
+      <div class="ty-ico">${u.ico}</div>
+      <div class="ty-mid"><div class="ty-ctop"><span>${u.nom}</span></div><div class="ty-csub">${u.desc}</div></div>
+      <button class="ty-buy ${ok ? 'done' : ''}" type="button" ${ok || st.ty.dinero < u.cost ? 'disabled' : ''}>${ok ? 'Activa ✓' : fmtTy(u.cost)}</button>
+    `;
+    card.querySelector('button').onclick = () => comprarTyMejora(u.id);
+    cont.appendChild(card);
+  });
+}
+
+function actualizarTyHUD() {
+  $('ty-chef').textContent = `${st.pet.ico} ${st.pet.nom}`;
+  $('ty-dinero').textContent = fmtTy(st.ty.dinero);
+  $('ty-pps').textContent = fmtTy(tyPpsTotal()) + '/s';
+  $('ty-stars').textContent = st.ty.estrellas;
+  $('ty-bonus').textContent = st.ty.estrellas * 15;
+  $('ty-click').textContent = fmtTy(tyValorClic());
+  $('ty-total').textContent = fmtTy(st.ty.totalGanado);
+
+  const coinsCamb = Math.floor(st.ty.dinero / 20);
+  const exBtn = $('ty-exchange');
+  exBtn.disabled = coinsCamb <= 0;
+  exBtn.textContent = coinsCamb > 0 ? `🏦 +${coinsCamb.toLocaleString('es-AR')} 🪙` : '🏦 $20 = 1 🪙';
+
+  const gStars = tyEstrellasDisp();
+  $('ty-gain-stars').textContent = gStars;
+  $('ty-prestige-btn').disabled = gStars <= 0;
+
+  TY_NEGOCIOS.forEach(n => {
+    const b = $('ty-buy-' + n.id);
+    if (b) { const { cant, costo } = tyCalcCompra(n, tyBuyMode); b.innerHTML = `+${cant}<br>${fmtTy(costo)}`; b.disabled = st.ty.dinero < costo; }
+  });
+}
+
+document.querySelectorAll('.ty-tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.ty-tab').forEach(x => x.classList.remove('act'));
+  b.classList.add('act');
+  ['negocios','mejoras','prestigio'].forEach(t => $('ty-sub-' + t).classList.toggle('oculta', t !== b.dataset.tytab));
+  if (b.dataset.tytab === 'mejoras') renderTyMejoras();
+  actualizarTyHUD();
+});
+document.querySelectorAll('.ty-mbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.ty-mbtn').forEach(x => x.classList.remove('act'));
+  b.classList.add('act');
+  tyBuyMode = b.dataset.m === 'max' ? 'max' : +b.dataset.m;
+  renderTyNegocios();
+});
+
+/* INVENTARIO DE MASCOTAS */
+function renderInv() {
+  const act = st.pet, capturados = st.equipo.slice(1);
+  const totalEcl = st.eclosionados.reduce((acc, a) => acc + (a.cant || 1), 0);
+  const total = st.erizosOk.length + totalEcl + capturados.length;
+  $('inv-total').textContent = `🐾 ${total} ${total === 1 ? 'mascota' : 'mascotas'}`;
+
+  const tagsAct = (movsEsp[act.esp] || movsEsp.Erizo).map(m => `<span class="tag ${m.t==='c'?'raro':m.t==='x'?'leg':''}">${m.n}</span>`).join(' ');
+  $('inv-activa').innerHTML = `<div class="item activa-card"><div style="display:flex;justify-content:space-between;width:100%;margin-bottom:.38rem"><div class="item-l"><span class="item-ico" style="filter:${act.fil||'none'}">${act.ico}</span><div><div class="item-nom">${act.nom} <span class="tag raro">Activa</span></div><div class="item-dsc">Especie: ${act.esp} • <b>${act.ps} PS</b></div></div></div></div><div>${tagsAct}</div></div>`;
+
+  const cEri = $('inv-erizos'), cEcl = $('inv-ecl'), cPk = $('inv-pk');
+  cEri.innerHTML = cEcl.innerHTML = cPk.innerHTML = '';
+  $('tit-inv-eri').textContent = `🦔 Erizos Desbloqueados (${st.erizosOk.length}/${erizos.length})`;
+  $('tit-inv-ecl').textContent = `🥚 Animales Eclosionados (${totalEcl})`;
+  $('tit-inv-pk').textContent = `⚔️ Pokémon Capturados (${capturados.length})`;
+
+  erizos.filter(e => st.erizosOk.includes(e.id)).forEach(e => {
+    const enUso = act.tipo === 'erizo' && st.erizoAct === e.id;
+    addRow(cEri, e.ico, e.fil, e.nom, `${e.ps} PS • Variante Erizo`, enUso ? 'En uso' : 'Equipar', enUso ? 'off' : 'ok', () => {
+      if (!enUso) { usarMascota({ tipo:'erizo', id:e.id, nom:e.nom, ico:e.ico, fil:e.fil, esp:'Erizo', ps:e.ps }); toast(`✨ ¡Equipaste ${e.nom}!`); }
+    });
+  });
+
+  if (!st.eclosionados.length) cEcl.innerHTML = '<div class="item-dsc">Comprá un huevo en la Tienda para coleccionar animales.</div>';
+  else st.eclosionados.forEach(a => {
+    const enUso = act.tipo === 'huevo' && act.nom === a.nom;
+    const cantTag = (a.cant || 1) > 1 ? ` <span class="tag leg">x${a.cant}</span>` : '';
+    addRow(cEcl, a.ico, 'none', `${a.nom} <span class="tag raro">${a.rar}</span>${cantTag}`, `${a.ps} PS • Guardado en inventario`, enUso ? 'En uso' : 'Equipar', enUso ? 'off' : 'ok', () => {
+      if (!enUso) { usarMascota({ tipo:'huevo', nom:a.nom, ico:a.ico, esp:a.esp, ps:a.ps }); toast(`✨ ¡Equipaste ${a.nom}!`); }
+    });
+  });
+
+  if (!capturados.length) cPk.innerHTML = '<div class="item-dsc">Capturá salvajes en Aventura Pokémon para verlos aquí.</div>';
+  else capturados.forEach((p, idx) => {
+    const enUso = act.tipo === 'pk' && act.id === 'pk_' + idx;
+    addRow(cPk, p.ico, p.fil || 'none', `${p.nom} <span class="tag leg">Salvaje</span>`, `${p.maxPs} PS • Capturado`, enUso ? 'En uso' : 'Equipar', enUso ? 'off' : 'ok', () => {
+      if (!enUso) { usarMascota({ tipo:'pk', id:'pk_' + idx, nom:p.nom, ico:p.ico, fil:p.fil, esp:p.esp, ps:p.maxPs }); toast(`✨ ¡Equipaste a ${p.nom}!`); }
+    });
+  });
+}
+
+/* LABORATORIO */
+const curarTodo = () => st.equipo.forEach(p => p.ps = p.maxPs);
+$('b-curar').onclick = () => { curarTodo(); $('msg-lab').textContent = '💖 ¡Todo tu equipo curado!'; renderLab(); };
+function renderLab() {
+  $('l-lab').innerHTML = st.equipo.map(p => {
+    const mvs = (movsEsp[p.esp] || movsEsp.Erizo).map(m => `<span class="tag ${m.t==='c'?'raro':m.t==='x'?'leg':''}">${m.n}</span>`).join(' ');
+    return `<div class="item" style="flex-direction:column;align-items:flex-start"><div style="display:flex;justify-content:space-between;width:100%;margin-bottom:.35rem"><div class="item-l"><span class="item-ico" style="filter:${p.fil||'none'}">${p.ico}</span><div><div class="item-nom">${p.nom}</div><div class="item-dsc">PS: <b>${p.ps}/${p.maxPs}</b></div></div></div><span>${p.ps===0?'😵':'❤️'}</span></div><div>${mvs}</div></div>`;
+  }).join('');
+}
+
+/* RULETA */
+const ctxR = $('c-rul').getContext('2d');
+const segsNormal = [['15 🪙','c',15,'#f59e0b'],['+2 🔴','e',2,'#ef4444'],['50 🪙','c',50,'#22c55e'],['⚡ Full','f',100,'#3b82f6'],['🥚 Huevo','h',1,'#ec4899'],['200 🪙','c',200,'#a855f7']];
+const segsMega = [['150 🪙','c',150,'#d97706'],['+8 🔴','e',8,'#dc2626'],['300 🪙','c',300,'#7e22ce'],['🔮 Huevo','hleg',1,'#2563eb'],['500 🪙','c',500,'#db2777'],['⚡+100🪙','fplus',100,'#059669']];
+let rotR = 0, girando = false;
+
+function drawRuleta() {
+  const esMega = st.giros >= 10, lista = esMega ? segsMega : segsNormal;
+  const info = $('mega-info'), btn = $('b-girar'), cw = $('c-rul');
+  info.textContent = esMega ? '🔥 ¡MEGA GIRO LISTO!' : `🌟 Mega Giro: ${st.giros}/10`;
+  info.classList.toggle('mega-pill', esMega);
+  $('tit-ruleta').textContent = esMega ? '🔥 Mega Ruleta Épica 🔥' : 'Ruleta de la Suerte';
+  $('sub-ruleta').innerHTML = esMega ? '¡Tirada especial con <b>premios gigantes</b>!' : 'Cada 10 giros desbloqueás un <b>Mega Giro</b> épico.';
+  $('rul-mid').textContent = esMega ? '👑' : '🦔';
+  cw.classList.toggle('mega-wheel', esMega);
+  btn.textContent = esMega ? '🔥 ¡GIRAR MEGA RULETA! 🔥' : 'Girar Ruleta 🎡';
+  btn.classList.toggle('mega', esMega);
+
+  const ang = Math.PI * 2 / lista.length; ctxR.clearRect(0, 0, 210, 210);
+  lista.forEach(([txt,,,col], i) => {
+    const a = i * ang - Math.PI / 2;
+    ctxR.beginPath(); ctxR.moveTo(105, 105); ctxR.arc(105, 105, 105, a, a + ang); ctxR.fillStyle = col; ctxR.fill(); ctxR.strokeStyle = '#fff'; ctxR.stroke();
+    ctxR.save(); ctxR.translate(105, 105); ctxR.rotate(a + ang / 2); ctxR.textAlign = 'right'; ctxR.fillStyle = '#fff'; ctxR.font = 'bold 12px sans-serif'; ctxR.fillText(txt, 92, 4); ctxR.restore();
+  });
+}
+
+$('b-girar').onclick = () => {
+  if (girando) return;
+  const esMega = st.giros >= 10, lista = esMega ? segsMega : segsNormal;
+  girando = true; $('b-girar').disabled = true; $('res-rul').textContent = esMega ? '🔥 ¡Girando Mega Ruleta!... 🔥' : 'Girando... 🎡';
+  rotR += (5 + Math.floor(Math.random() * 3)) * 360 + Math.floor(Math.random() * 360);
+  $('c-rul').style.transform = `rotate(${rotR}deg)`;
+
+  setTimeout(() => {
+    const [txt, tipo, val] = lista[Math.floor(((360 - (rotR % 360)) % 360) / (360 / lista.length))];
+    if (tipo === 'c') { addCoins(val); $('res-rul').textContent = `${esMega ? '🔥 ¡MEGA PREMIO:' : '🎉 ¡Ganaste'} ${txt}!`; }
+    else if (tipo === 'e') { st.esferas += val; uiPkCtrl(); $('res-rul').textContent = `🔴 ¡Ganaste +${val} Esferas!`; }
+    else if (tipo === 'f') { st.energia = st.comida = 100; st.alegria = lim(st.alegria + 20); ui(); $('res-rul').textContent = '⚡ ¡Energía y Comida al 100%!'; }
+    else if (tipo === 'fplus') { st.energia = st.comida = 100; st.alegria = 100; addCoins(100); ui(); $('res-rul').textContent = '🔥 ¡Todo al 100% + 100 🪙!'; }
+    else if (tipo === 'h' || tipo === 'hleg') {
+      if (!st.huevoInc) {
+        const pool = tipo === 'hleg' ? huevos.slice(2) : huevos.slice(0, 2);
+        const h = pool[Math.floor(Math.random() * pool.length)];
+        st.huevoInc = { ico:h.ico, rar:h.rar, t:h.t, pos:h.pos }; ui();
+        $('res-rul').textContent = `🎉 ¡Ganaste un ${h.nom} gratis!`;
+      } else { const bonus = tipo === 'hleg' ? 120 : 35; addCoins(bonus); $('res-rul').textContent = `🥚 Ya tenías huevo: ¡+${bonus} 🪙!`; }
+    }
+
+    st.giros = esMega ? 0 : st.giros + 1;
+    guardarAuto(); girando = false; $('b-girar').disabled = false;
+    drawRuleta();
+    if (!esMega && st.giros >= 10) toast('🔥 ¡Completaste 10 giros! MEGA GIRO listo');
+  }, 3250);
+};
+
+/* TIENDA */
+function addRow(cont, ico, fil, nom, dsc, bTxt, bCl, fn, esp = false) {
+  const d = document.createElement('div'); d.className = `item ${esp ? 'esp' : ''}`;
+  d.innerHTML = `<div class="item-l"><span class="item-ico" style="filter:${fil}">${ico}</span><div><div class="item-nom">${nom}</div><div class="item-dsc">${dsc}</div></div></div><button class="btn-buy ${bCl}" type="button">${bTxt}</button>`;
+  d.querySelector('button').onclick = fn; cont.appendChild(d);
+}
+const msgT = (t, err) => { $('msg-tienda').textContent = t; $('msg-tienda').style.color = err ? '#dc2626' : '#15803d'; };
+
+function renderTienda() {
+  ['l-esp','l-eri','l-hue','l-con','l-acc'].forEach(id => $(id).innerHTML = '');
+  addRow($('l-esp'), '🎮', 'none', 'Aventura Pokémon', 'Combates y capturas', st.pkOn ? '¡Jugar! ⚔️' : '200 🪙', st.pkOn ? 'ok' : '', () => {
+    if (!st.pkOn) {
+      if (st.monedas < 200) return msgT('Necesitás 200 🪙', 1);
+      st.monedas -= 200; st.pkOn = true; const t = $('tab-pk'); t.classList.remove('lock'); t.textContent = '⚔️ 4. Pokémon'; guardarAuto(); ui(); renderTienda();
+    }
+    ir('jugar'); setTab('batalla');
+  }, true);
+
+  addRow($('l-esp'), '🔴', 'none', `Pack Esferas x3 (${st.esferas})`, 'Capturá salvajes', '15 🪙', '', () => {
+    if (st.monedas < 15) return msgT('Faltan monedas 🪙', 1);
+    st.monedas -= 15; st.esferas += 3; guardarAuto(); ui(); uiPkCtrl(); renderTienda(); msgT('¡+3 Esferas 🔴!');
+  });
+
+  erizos.forEach(e => {
+    const ok = st.erizosOk.includes(e.id), act = st.pet.tipo === 'erizo' && st.erizoAct === e.id;
+    addRow($('l-eri'), e.ico, e.fil, e.nom, `${e.ps} PS`, act ? 'Activo' : ok ? 'Equipar' : e.pre + ' 🪙', act ? 'off' : ok ? 'ok' : '', () => {
+      if (act) return;
+      if (!ok) { if (st.monedas < e.pre) return msgT('Faltan monedas', 1); st.monedas -= e.pre; st.erizosOk.push(e.id); }
+      usarMascota({ tipo:'erizo', id:e.id, nom:e.nom, ico:e.ico, fil:e.fil, esp:'Erizo', ps:e.ps }); renderTienda(); msgT(`¡Ahora sos ${e.nom}!`);
+    });
+  });
+
+  huevos.forEach(h => addRow($('l-hue'), h.ico, 'none', `${h.nom} <span class="tag ${h.tag}">${h.rar}</span>`, `Eclosiona en ${h.t}s`, st.huevoInc ? 'Incubando' : h.pre + ' 🪙', st.huevoInc ? 'off' : '', () => {
+    if (st.huevoInc) return msgT('Ya hay un huevo incubando', 1);
+    if (st.monedas < h.pre) return msgT('Faltan monedas', 1);
+    st.monedas -= h.pre; st.huevoInc = { ico:h.ico, rar:h.rar, t:h.t, pos:h.pos }; guardarAuto(); ui(); renderTienda(); msgT(`¡Compraste ${h.nom}!`);
+  }));
+
+  [['🍓','Frutilla','+35% Comida, +10% Alegría',8,35,10,0],['⚡','Jugo Energético','+45% Energía',10,0,0,45]].forEach(([ico,nom,dsc,pre,c,a,e]) =>
+    addRow($('l-con'), ico, 'none', nom, dsc, pre + ' 🪙', '', () => {
+      if (st.monedas < pre) return msgT('Faltan monedas', 1);
+      st.monedas -= pre; st.comida = lim(st.comida + c); st.alegria = lim(st.alegria + a); st.energia = lim(st.energia + e); guardarAuto(); ui(); msgT(`¡Usaste ${nom}!`);
+    })
+  );
+
+  [['lentes','🕶️','Lentes','Estilo veraniego',15,'lentes'],['galera','🎩','Galera','De gala',25,'sombrero']].forEach(([id,ico,nom,dsc,pre,tipo]) => {
+    const comp = st.accComp.includes(id), eq = st.accAct && st.accAct.id === id;
+    addRow($('l-acc'), ico, 'none', nom, dsc, comp ? (eq ? 'Quitar' : 'Equipar') : pre + ' 🪙', comp ? (eq ? 'off' : 'ok') : '', () => {
+      if (!comp) { if (st.monedas < pre) return msgT('Faltan monedas', 1); st.monedas -= pre; st.accComp.push(id); st.accAct = { id, ico, tipo }; }
+      else st.accAct = eq ? null : { id, ico, tipo };
+      guardarAuto(); ui(); renderTienda(); msgT(st.accAct ? `¡Equipaste ${nom}!` : 'Accesorio guardado');
+    });
+  });
+}
+
+/* MINIJUEGOS 1, 2 Y 3 */
+function setTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('act', b.dataset.t === t));
+  ['plataformas','reaccion','tiempo','batalla'].forEach(id => $(id).classList.toggle('oculta', id !== t));
+  tabAct = t; if (t === 'batalla' && !pkBatalla) initBatalla(); resetInact();
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  if (b.dataset.t === 'batalla' && !st.pkOn) return toast('🔒 Compralo en la Tienda (200 🪙)');
+  setTab(b.dataset.t);
+});
+
+const ctxP = $('c-plat').getContext('2d');
+let ptsPlat = 0, recPlat = 0, overPlat = false, msgOver = '', popCoin = null;
+const keys = { l:0, r:0 }, ply = { x:35, y:125, w:22, h:22, vx:0, vy:0, ok:0, pl:null };
+const mkPlats = () => [{x:10,y:174,w:85,h:12,vx:0},{x:210,y:174,w:85,h:12,vx:0},{x:95,y:128,w:78,h:11,vx:1.35,a:35,b:195},{x:15,y:80,w:68,h:11,vx:0},{x:195,y:80,w:72,h:11,vx:-1.2,a:125,b:225}];
+let plats = mkPlats(), bee = { x:250, y:103, vx:-1.4 }, app = { x:145, y:100 };
+const moveApp = () => { const p = plats[Math.floor(Math.random() * plats.length)]; app.x = p.x + p.w / 2; app.y = p.y - 16; };
+function resetPlat() { plats = mkPlats(); Object.assign(ply, {x:35,y:125,vx:0,vy:0,pl:null}); bee = {x:255,y:103,vx:-1.4}; ptsPlat = 0; overPlat = false; $('p-pts').textContent = '0'; moveApp(); }
+function jump() { if (overPlat) return resetPlat(); if (ply.ok) { ply.vy = -8.1; ply.ok = 0; ply.pl = null; } }
+window.addEventListener('keydown', e => { if (vista === 'jugar' && tabAct === 'plataformas') { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 1; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 1; if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') { e.preventDefault(); jump(); } } });
+window.addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 0; });
+['p-izq','p-der'].forEach((id, i) => { const k = i ? 'r' : 'l'; const b = $(id);
+  b.onpointerdown = () => keys[k] = 1;
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => keys[k] = 0;
+  b.oncontextmenu = e => e.preventDefault(); });
+$('p-sal').onpointerdown = jump; $('c-plat').onclick = () => { if (overPlat) resetPlat(); };
+
+let sReac = 'rep', tReac, iReac, recReac = Infinity;
+$('z-reac').onpointerdown = () => {
+  const z = $('z-reac');
+  if (sReac === 'rep') { sReac = 'esp'; z.className = 'r-esp'; z.textContent = 'Esperá el verde...'; tReac = setTimeout(() => { sReac = 'lis'; iReac = performance.now(); z.className = 'r-lis'; z.textContent = '¡AHORA!'; }, 1500 + Math.random() * 2500); }
+  else if (sReac === 'esp') { clearTimeout(tReac); sReac = 'rep'; z.className = 'r-rep'; z.textContent = '¡Muy pronto! 😅 Tocá de nuevo'; }
+  else {
+    const ms = Math.round(performance.now() - iReac), c = ms < 250 ? 10 : ms < 400 ? 5 : 2;
+    sReac = 'rep'; z.className = 'r-rep'; z.textContent = `⚡ ${ms} ms (+${c} 🪙)`;
+    if (ms < recReac) $('r-rec').textContent = (recReac = ms) + ' ms';
+    addCoins(c); st.alegria = lim(st.alegria + 15); st.energia = lim(st.energia - 8); ui();
+  }
+};
+
+let cTime = 0, iTime, intTime;
+$('b-tiempo').onclick = () => {
+  if (!cTime) { cTime = 1; iTime = performance.now(); $('b-tiempo').textContent = '¡Frenar en 5.00s!'; intTime = setInterval(() => { const t = (performance.now() - iTime) / 1000; $('reloj').textContent = t < 2 ? t.toFixed(2) + ' s' : '?.?? s'; }, 30); }
+  else {
+    cTime = 0; clearInterval(intTime); const f = (performance.now() - iTime) / 1000, d = Math.abs(5 - f), c = d <= .05 ? 15 : d <= .25 ? 8 : 3;
+    $('reloj').textContent = f.toFixed(2) + ' s'; $('b-tiempo').textContent = 'Reintentar'; $('res-t').textContent = `Desvío ${d.toFixed(2)}s (+${c} 🪙)`;
+    addCoins(c); st.alegria = lim(st.alegria + 15); st.energia = lim(st.energia - 8); ui();
+  }
+};
+
+/* 4. AVENTURA POKÉMON */
+const salvajes = [['Zorro','🦊',95],['Murciélago','🦇',85],['Escorpión','🦂',110],['Lobo','🐺',105],['Dragón Bebé','🐲',120],['Búho Sabio','🦉',90],['Tigre','🐅',115],['Tiburón','🦈',115],['Águila','🦅',95],['Serpiente','🐍',90],['Pulpo','🐙',100],['Cocodrilo','🐊',120],['Pingüino','🐧',90],['León','🦁',125],['Fénix','🔥',135]];
+const entrenadores = [
+  ['Campista Tomás','🧒',45,[['Ardilla','🐿️',80],['Zorro','🦊',95]]],['Exploradora Clara','👧',55,[['Búho Sabio','🦉',90],['Ciervo','🦌',105]]],
+  ['Buzo Mateo','🤿',65,[['Pingüino','🐧',90],['Pulpo','🐙',100],['Tiburón','🦈',115]]],['Domador Dante','🧑',70,[['Escorpión','🦂',110],['Lobo','🐺',110]]],
+  ['Guardabosques Sofía','🤠',80,[['Águila','🦅',95],['Serpiente','🐍',95],['Tigre','🐅',115]]],['Campeona Valeria','👩‍🎤',95,[['Panda','🐼',105],['Dragón Bebé','🐲',115],['Unicornio','🦄',120]]],
+  ['Maestro Kai','🧙‍♂️',120,[['Cocodrilo','🐊',120],['León','🦁',125],['Fénix','🔥',135]]]
+];
+const botines = [['🥚','Huevo Común',15],['🪺','Huevo Raro',35],['🔮','Huevo Legendario',75]];
+let pkModo = 'salvaje', entAct = null, idxEnt = 0, riv = { esp:'Zorro', nom:'Zorro', ico:'🦊', maxPs:95, ps:95 }, pkLock = false, pkBatalla = false, botinHuevos = [];
+const pkJug = () => st.equipo[st.idxPk];
+
+function uiPkCtrl() {
+  $('b-eq').textContent = `🎒 Equipo (${st.equipo.length})`; $('eq-esf').textContent = `🔴 x${st.esferas}`;
+  const c = $('b-cap'); c.textContent = pkModo === 'entrenador' ? '🚫 Entrenador' : `🔴 Capturar (${st.esferas})`;
+  c.disabled = pkModo === 'entrenador' || pkLock || !pkBatalla || st.esferas <= 0;
+}
+function renderEq() {
+  $('lista-eq').innerHTML = '';
+  st.equipo.forEach((p, i) => {
+    const on = i === st.idxPk, d = document.createElement('div'); d.className = `eq-row ${on ? 'on' : ''}`;
+    d.innerHTML = `<span><span style="filter:${p.fil||'none'}">${p.ico}</span> <b>${p.nom}</b> (${p.ps}/${p.maxPs})</span><button class="btn-buy ok" type="button" ${on || p.ps <= 0 ? 'disabled' : ''}>${on ? 'Activo' : p.ps <= 0 ? 'KO' : 'Sacar'}</button>`;
+    d.querySelector('button').onclick = () => {
+      st.idxPk = i; uiBatalla(); renderMovs(); $('panel-eq').classList.add('oculta'); $('log-pk').textContent = `¡Adelante, ${p.nom}!`;
+      if (pkBatalla) { pkLock = false; document.querySelectorAll('#movs-pk button').forEach(b => b.disabled = false); uiPkCtrl(); }
+    };
+    $('lista-eq').appendChild(d);
+  });
+}
+$('b-eq').onclick = () => { renderEq(); $('panel-eq').classList.toggle('oculta'); };
+$('m-salv').onclick = () => { if (pkModo !== 'salvaje') { pkModo = 'salvaje'; $('m-salv').classList.add('act'); $('m-ent').classList.remove('act'); initBatalla(); } };
+$('m-ent').onclick = () => { if (pkModo !== 'entrenador') { pkModo = 'entrenador'; $('m-ent').classList.add('act'); $('m-salv').classList.remove('act'); initBatalla(); } };
+
+function uiBotin() {
+  const b = $('botin-pk'); if (!botinHuevos.length) return b.classList.add('oculta');
+  b.classList.remove('oculta'); const u = botinHuevos[botinHuevos.length - 1];
+  $('bot-tit').textContent = `${u[0]} ${u[1]}`; $('bot-sub').textContent = `${botinHuevos.length} huevo(s) en bolsa`;
+  $('b-rec1').textContent = `+${u[2]} 🪙`;
+  const all = $('b-recAll'); all.classList.toggle('oculta', botinHuevos.length < 2);
+  if (botinHuevos.length > 1) all.textContent = `Todos +${botinHuevos.reduce((a, x) => a + x[2], 0)} 🪙`;
+}
+function dropHuevo(gar) { if (!gar && Math.random() > .5) return null; const r = Math.random(), h = botines[r < .6 ? 0 : r < .9 ? 1 : 2]; botinHuevos.push(h); uiBotin(); return h; }
+$('b-rec1').onclick = () => { if (botinHuevos.length) { const h = botinHuevos.pop(); addCoins(h[2]); $('log-pk').textContent = `🪙 +${h[2]} 🪙 de ${h[1]}`; uiBotin(); } };
+$('b-recAll').onclick = () => { const t = botinHuevos.reduce((a, x) => a + x[2], 0); botinHuevos = []; addCoins(t); $('log-pk').textContent = `🪙 ¡+${t} 🪙 reclamados!`; uiBotin(); };
+
+function uiBatalla() {
+  const j = pkJug(), sj = $('spr-jug'); sj.textContent = j.ico; sj.style.filter = j.fil || 'none'; $('nom-jug').textContent = `${j.nom} (Tú)`;
+  const pj = Math.max(0, j.ps / j.maxPs * 100), pr = Math.max(0, riv.ps / riv.maxPs * 100);
+  $('ps-jug').style.width = pj + '%'; $('ps-riv').style.width = pr + '%';
+  $('ps-jug').style.background = pj > 50 ? '#22c55e' : pj > 25 ? '#eab308' : '#ef4444';
+  $('ps-riv').style.background = pr > 50 ? '#22c55e' : pr > 25 ? '#eab308' : '#ef4444';
+  $('txt-jug').textContent = `${Math.max(0, j.ps)}/${j.maxPs} PS`; $('txt-riv').textContent = `${Math.max(0, riv.ps)}/${riv.maxPs} PS`;
+  const be = $('bar-ent'); be.classList.toggle('oculta', pkModo !== 'entrenador');
+  if (pkModo === 'entrenador' && entAct) { $('ent-nom').textContent = `${entAct[1]} ${entAct[0]}`; $('ent-ico').textContent = entAct[3].map((_, i) => i < idxEnt ? '⚪' : '🔴').join(' '); }
+}
+const hitAnim = id => { const el = $(id); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); };
+
+function renderMovs() {
+  const c = $('movs-pk'); c.innerHTML = ''; const j = pkJug();
+  (movsEsp[j.esp] || movsEsp.Erizo).forEach(m => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = m.n;
+    b.onclick = () => {
+      if (pkLock || !pkBatalla || j.ps <= 0) return;
+      pkLock = true; document.querySelectorAll('#movs-pk button').forEach(x => x.disabled = true); $('b-cap').disabled = true;
+      let msg = '';
+      if (m.t === 'd') { const d = m.b + Math.floor(Math.random() * 8); riv.ps -= d; hitAnim('spr-riv'); msg = `${j.nom} usó ${m.n} (-${d} PS)`; }
+      else if (m.t === '2') { const d = m.b * 2 + Math.floor(Math.random() * 9); riv.ps -= d; hitAnim('spr-riv'); msg = `${m.n} doble (-${d} PS)`; }
+      else if (m.t === 'c') { const h = m.b + Math.floor(Math.random() * 8); j.ps = Math.min(j.maxPs, j.ps + h); msg = `${j.nom} se curó (+${h} PS)`; }
+      else if (Math.random() < m.p) { const d = m.b + 10 + Math.floor(Math.random() * 10); riv.ps -= d; hitAnim('spr-riv'); msg = `¡Crítico ${m.n}! (-${d} PS)`; }
+      else msg = `¡Falló ${m.n}!`;
+      if (pkModo === 'salvaje') { const h = dropHuevo(0); if (h) msg += ` ✨ ¡Soltó ${h[1]}!`; }
+      $('log-pk').textContent = msg; uiBatalla();
+
+      if (riv.ps <= 0) {
+        if (pkModo === 'entrenador' && idxEnt + 1 < entAct[3].length) {
+          setTimeout(() => {
+            const [esp, ico, maxPs] = entAct[3][++idxEnt]; riv = { esp, nom:esp, ico, maxPs, ps:maxPs };
+            $('spr-riv').textContent = ico; $('nom-riv').textContent = esp; uiBatalla();
+            $('log-pk').textContent = `🧢 ¡Entrenador sacó a ${esp}!`; pkLock = false; document.querySelectorAll('#movs-pk button').forEach(x => x.disabled = false); uiPkCtrl();
+          }, 700); return;
+        }
+        pkBatalla = false;
+        setTimeout(() => {
+          if (pkModo === 'entrenador') { idxEnt++; uiBatalla(); addCoins(entAct[2]); $('log-pk').textContent = `🏆 ¡Ganaste +${entAct[2]} 🪙!`; }
+          else { const h = dropHuevo(1); addCoins(25); $('log-pk').textContent = `🏆 +25 🪙 y cayó ${h[1]} ${h[0]}`; }
+          st.alegria = lim(st.alegria + 20); st.energia = lim(st.energia - 10); ui(); uiPkCtrl(); $('b-next').classList.remove('oculta');
+        }, 550);
+      } else setTimeout(turnoRiv, 800);
+    };
+    c.appendChild(b);
+  });
+}
+
+function turnoRiv() {
+  const j = pkJug(), d = 11 + Math.floor(Math.random() * 9); j.ps = Math.max(0, j.ps - d); hitAnim('spr-jug');
+  $('log-pk').textContent = `¡Rival atacó! (-${d} PS)`; uiBatalla();
+  if (j.ps <= 0) {
+    if (st.equipo.some(p => p.ps > 0)) { $('log-pk').textContent = `😵 ¡${j.nom} cayó! Elegí otro.`; renderEq(); $('panel-eq').classList.remove('oculta'); pkLock = false; uiPkCtrl(); }
+    else { pkBatalla = false; $('log-pk').textContent = '😵 ¡Equipo debilitado! Curate en Lab.'; $('b-next').classList.remove('oculta'); uiPkCtrl(); }
+  } else { pkLock = false; document.querySelectorAll('#movs-pk button').forEach(x => x.disabled = false); uiPkCtrl(); }
+}
+
+$('b-cap').onclick = () => {
+  if (pkLock || !pkBatalla || pkModo !== 'salvaje' || st.esferas <= 0) return;
+  pkLock = true; st.esferas--; uiPkCtrl(); hitAnim('spr-riv'); $('log-pk').textContent = '🔴 Lanzando Esfera...';
+  setTimeout(() => {
+    if (Math.random() < Math.min(.92, .25 + (1 - riv.ps / riv.maxPs) * .68)) {
+      pkBatalla = false; st.equipo.push({ esp:riv.esp, nom:riv.nom, ico:riv.ico, fil:'none', maxPs:riv.maxPs, ps:riv.maxPs });
+      addCoins(15); $('log-pk').textContent = `🎉 ¡Capturaste a ${riv.nom}! (+15 🪙)`; uiPkCtrl(); $('b-next').classList.remove('oculta');
+    } else { $('log-pk').textContent = `💨 ¡${riv.nom} escapó!`; setTimeout(turnoRiv, 750); }
+  }, 850);
+};
+
+function initBatalla() {
+  pkBatalla = true; pkLock = false; $('panel-eq').classList.add('oculta'); curarTodo();
+  if (pkModo === 'salvaje') {
+    const [esp, ico, maxPs] = salvajes[Math.floor(Math.random() * salvajes.length)];
+    riv = { esp, nom:esp, ico, maxPs, ps:maxPs }; const h = dropHuevo(!botinHuevos.length);
+    $('log-pk').textContent = h ? `¡${esp} apareció junto a ${h[1]}!` : `¡Un ${esp} salvaje apareció!`;
+  } else {
+    entAct = entrenadores[Math.floor(Math.random() * entrenadores.length)]; idxEnt = 0;
+    const [esp, ico, maxPs] = entAct[3][0]; riv = { esp, nom:esp, ico, maxPs, ps:maxPs };
+    $('log-pk').textContent = `🧢 ¡${entAct[0]} saca a ${esp}!`;
+  }
+  $('spr-riv').textContent = riv.ico; $('nom-riv').textContent = riv.nom; $('b-next').classList.add('oculta');
+  uiBatalla(); renderMovs(); uiPkCtrl(); uiBotin();
+}
+$('b-next').onclick = initBatalla;
+
+/* BUCLE UNIFICADO (PLATAFORMAS + TYCOON EN SEGUNDO PLANO) */
+let lastLoop = performance.now();
+(function loop(now) {
+  const dt = Math.min(0.25, (now - lastLoop) / 1000);
+  lastLoop = now;
+
+  // Producción continua de Pizza Tycoon
+  let tyCambio = false;
+  TY_NEGOCIOS.forEach(n => {
+    if (st.ty.niveles[n.id] > 0) {
+      st.ty.progreso[n.id] += dt;
+      if (st.ty.progreso[n.id] >= n.ciclo) {
+        const ciclos = Math.floor(st.ty.progreso[n.id] / n.ciclo);
+        st.ty.progreso[n.id] %= n.ciclo;
+        tyGanar(tyProdCiclo(n) * ciclos);
+        tyCambio = true;
+      }
+      if (vista === 'tycoon') {
+        const bar = $('ty-bar-' + n.id);
+        if (bar) bar.style.width = ((st.ty.progreso[n.id] / n.ciclo) * 100) + '%';
+      }
+    }
+  });
+  if (tyCambio && vista === 'tycoon') actualizarTyHUD();
+
+  // Minijuego Plataformas
+  if (vista === 'jugar' && tabAct === 'plataformas') {
+    ctxP.clearRect(0, 0, 310, 195);
+    if (!overPlat) {
+      const m = 1 + ptsPlat * .08;
+      plats.forEach(p => { if (p.vx) { const s = p.vx * m; p.x += s; if (p.x <= p.a || p.x >= p.b) p.vx *= -1; if (ply.ok && ply.pl === p) ply.x += s; } });
+      bee.x += bee.vx * m; if (bee.x < 16 || bee.x > 294) bee.vx *= -1;
+      ply.vx = keys.l ? -3.5 : keys.r ? 3.5 : 0; ply.x = Math.max(0, Math.min(288, ply.x + ply.vx));
+      const y0 = ply.y + ply.h; ply.vy += .46; ply.y += ply.vy; ply.ok = 0; ply.pl = null;
+      plats.forEach(p => { if (ply.vy >= 0 && y0 <= p.y + 7 && ply.y + ply.h >= p.y && ply.x + ply.w > p.x && ply.x < p.x + p.w) { ply.y = p.y - ply.h; ply.vy = 0; ply.ok = 1; ply.pl = p; } });
+      if (app.y > 110 && app.y < 120) app.x = plats[2].x + plats[2].w / 2;
+      else if (app.y > 60 && app.y < 70 && app.x > 115) app.x = plats[4].x + plats[4].w / 2;
+      if (Math.hypot(ply.x + 11 - app.x, ply.y + 11 - app.y) < 19) {
+        ptsPlat++; $('p-pts').textContent = ptsPlat; if (ptsPlat > recPlat) $('p-rec').textContent = recPlat = ptsPlat;
+        plats.forEach(p => { if (p.w > 52) p.w -= 1.5; }); popCoin = { x:app.x, y:app.y - 10, v:28 };
+        addCoins(3); st.alegria = lim(st.alegria + 6); st.energia = lim(st.energia - 3); ui(); moveApp();
+      }
+      if (Math.hypot(ply.x + 11 - bee.x, ply.y + 11 - bee.y) < 16) { overPlat = true; msgOver = '¡Te picó la abeja! 🐝'; }
+      if (ply.y > 195) { overPlat = true; msgOver = '¡Te caíste!'; }
+    }
+    plats.forEach(p => { ctxP.fillStyle = p.vx ? '#b45309' : '#15803d'; ctxP.fillRect(p.x, p.y, p.w, p.h); });
+    ctxP.font = '19px sans-serif'; ctxP.textAlign = 'center'; ctxP.textBaseline = 'middle';
+    ctxP.fillText('🍎', app.x, app.y); ctxP.fillText('🐝', bee.x, bee.y); ctxP.fillText(st.pet.ico, ply.x + 11, ply.y + 11);
+    if (popCoin && popCoin.v-- > 0) { ctxP.font = 'bold 12px sans-serif'; ctxP.fillStyle = '#854d0e'; ctxP.fillText('+3 🪙', popCoin.x, popCoin.y -= .6); }
+    if (overPlat) { ctxP.fillStyle = 'rgba(15,23,42,.78)'; ctxP.fillRect(0, 0, 310, 195); ctxP.fillStyle = '#fff'; ctxP.font = 'bold 16px sans-serif'; ctxP.fillText(msgOver, 155, 85); ctxP.font = '12px sans-serif'; ctxP.fillText('Tocá para reintentar', 155, 110); }
+  }
+  requestAnimationFrame(loop);
+})(performance.now());
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) guardarAuto(); });
+window.addEventListener('pagehide', guardarAuto);
+cargarSave(true);
+setInterval(guardarAuto, 12000);
+</script>
+</body>
+</html>
